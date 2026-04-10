@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Campus Brain — AI-Powered Study Network</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--panel:#12121a;--panel2:#1a1a24;--border:#2a2a38;
+  --accent:#7c5cff;--accent2:#22d3ee;--muted:#8a8aa0;
+  --text:#e8e8f0;--green:#22c55e;--red:#ef4444;--gold:#f59e0b;
+  --radius:12px;--transition:150ms ease;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,Inter,sans-serif;font-size:14px;line-height:1.6}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;background:none;color:inherit;font:inherit}
+
+/* Layout */
+#app{display:flex;flex-direction:column;height:100vh}
+.nav{background:var(--panel);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40;flex-shrink:0}
+.nav-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;cursor:pointer}
+.nav-brand .icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center}
+.grad{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-links{display:flex;gap:2px}
+.nav-link{padding:7px 12px;border-radius:8px;font-size:13px;font-weight:500;color:var(--muted);transition:var(--transition);display:flex;align-items:center;gap:6px}
+.nav-link:hover{color:var(--text);background:var(--panel2)}
+.nav-link.active{color:var(--accent);background:rgba(124,92,255,.12)}
+.nav-user{display:flex;align-items:center;gap:10px;font-size:13px}
+.rep-badge{color:var(--accent2);font-size:12px}
+
+.main{flex:1;overflow-y:auto;padding:24px}
+.page{max-width:1100px;margin:0 auto;display:none}
+.page.active{display:block}
+
+/* Cards */
+.card{background:linear-gradient(180deg,#14141e,#10101a);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.glow{position:relative}
+.glow::before{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(124,92,255,.5),rgba(34,211,238,.3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+
+/* Buttons */
+.btn{background:linear-gradient(135deg,var(--accent),#5b3bff);color:#fff;padding:9px 16px;border-radius:9px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:7px;transition:var(--transition)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(124,92,255,.4)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-ghost{border:1px solid var(--border);padding:8px 14px;border-radius:9px;font-size:13px;font-weight:500;transition:var(--transition);display:inline-flex;align-items:center;gap:6px}
+.btn-ghost:hover{background:var(--panel2)}
+.btn-danger{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.3);padding:7px 12px;border-radius:8px;font-size:12px;display:inline-flex;align-items:center;gap:5px}
+.btn-sm{padding:6px 11px;font-size:12px}
+
+/* Inputs */
+.input{background:#0f0f18;border:1px solid var(--border);color:var(--text);padding:10px 13px;border-radius:9px;width:100%;font-size:13px;outline:none;transition:border-color var(--transition);font-family:inherit}
+.input:focus{border-color:var(--accent)}
+.input::placeholder{color:var(--muted)}
+textarea.input{min-height:90px;resize:vertical}
+select.input option{background:#1a1a24}
+label.lbl{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+
+/* Tags */
+.tag{display:inline-block;background:rgba(124,92,255,.15);color:#b9a8ff;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:500;border:1px solid rgba(124,92,255,.3)}
+
+/* Stat cards */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:24px}
+.stat-card{padding:18px;cursor:pointer;transition:border-color var(--transition)}
+.stat-card:hover{border-color:rgba(124,92,255,.4)}
+.stat-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.stat-value{font-size:26px;font-weight:700}
+.stat-label{font-size:12px;color:var(--muted)}
+
+/* List items */
+.list-item{padding:14px;border-radius:10px;background:var(--panel2);border:1px solid var(--border);margin-bottom:10px;cursor:pointer;transition:border-color var(--transition)}
+.list-item:hover{border-color:rgba(124,92,255,.4)}
+.list-item h4{font-size:15px;font-weight:600;margin-bottom:4px}
+.list-item .meta{font-size:11px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* Answer/vote */
+.answer-wrap{display:flex;gap:14px;padding:16px;border-radius:10px;border:1px solid var(--border)}
+.vote-col{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:36px}
+.vote-btn{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:var(--transition)}
+.vote-btn:hover.up{color:var(--green)}
+.vote-btn:hover.down{color:var(--red)}
+.vote-num{font-weight:700;font-size:16px}
+.ai-badge{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+
+/* Chat */
+.chat-box{height:280px;overflow-y:auto;padding:12px;background:#080810;border-radius:9px;display:flex;flex-direction:column;gap:8px}
+.chat-msg{max-width:85%;padding:9px 13px;border-radius:14px;font-size:13px;line-height:1.5;white-space:pre-wrap}
+.chat-msg.user{background:var(--accent);color:#fff;border-radius:14px 14px 3px 14px;align-self:flex-end}
+.chat-msg.model{background:var(--panel2);border:1px solid var(--border);border-radius:14px 14px 14px 3px;align-self:flex-start}
+.chat-msg.system{align-self:center;background:var(--panel2);border:1px solid var(--border);color:var(--muted);font-size:11px;border-radius:999px;padding:4px 12px}
+.chat-input-row{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border)}
+
+/* Group chat */
+.group-chat{display:flex;flex-direction:column;height:500px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.group-chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;background:#080810}
+.group-msg{display:flex;gap:8px;align-items:flex-start}
+.group-msg .avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.group-msg .bubble{flex:1}
+.group-msg .bubble .who{font-size:11px;color:var(--muted);margin-bottom:2px}
+.group-msg .bubble .text{background:var(--panel2);border:1px solid var(--border);padding:8px 12px;border-radius:14px 14px 14px 3px;font-size:13px;white-space:pre-wrap}
+.group-msg.own{flex-direction:row-reverse}
+.group-msg.own .bubble .text{background:var(--accent);border-color:var(--accent);color:#fff;border-radius:14px 14px 3px 14px}
+.group-msg.own .bubble .who{text-align:right}
+.group-chat-footer{padding:12px;border-top:1px solid var(--border);display:flex;gap:8px;background:var(--panel)}
+.file-attach{color:var(--muted);padding:8px;border-radius:8px;transition:var(--transition)}
+.file-attach:hover{color:var(--accent2)}
+
+/* Leaderboard */
+.lb-row{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:10px;background:var(--panel2);border:1px solid var(--border);margin-bottom:8px}
+.lb-rank{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.lb-rank.gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+.lb-rank.silver{background:linear-gradient(135deg,#9ca3af,#6b7280);color:#fff}
+.lb-rank.bronze{background:linear-gradient(135deg,#cd7c40,#a35c20);color:#fff}
+.lb-rank.other{background:var(--border);color:var(--muted)}
+.lb-info{flex:1}
+.lb-name{font-weight:600}
+.lb-meta{font-size:11px;color:var(--muted)}
+.lb-rep{font-size:20px;font-weight:700;color:var(--accent2)}
+
+/* Sections */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.section-header h2{font-size:20px;font-weight:700}
+.divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.filter-tab{padding:6px 13px;border-radius:8px;font-size:12px;font-weight:500;border:1px solid var(--border);color:var(--muted);transition:var(--transition)}
+.filter-tab:hover{color:var(--text)}
+.filter-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* Toast */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:10px 16px;font-size:12px;animation:toastIn .2s ease}
+.toast.ok{border-left:3px solid var(--green)}
+.toast.err{border-left:3px solid var(--red)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}}
+
+/* Modals */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.2s}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:24px;width:500px;max-width:95vw;transform:translateY(10px);transition:transform .2s}
+.modal-bg.open .modal{transform:translateY(0)}
+.modal h3{font-size:18px;font-weight:700;margin-bottom:18px}
+.form-row{margin-bottom:14px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* Spinner */
+.spin{animation:spin .6s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{text-align:center;padding:40px;color:var(--muted)}
+
+/* Upload zone */
+.drop-zone{border:2px dashed var(--border);border-radius:10px;padding:28px;text-align:center;cursor:pointer;transition:var(--transition)}
+.drop-zone:hover,.drop-zone.hover{border-color:var(--accent);background:rgba(124,92,255,.04)}
+.drop-zone svg{color:var(--muted);margin-bottom:8px}
+.drop-zone p{font-size:12px;color:var(--muted)}
+
+/* Notes detail expand */
+.expand-body{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.exam-qs li{font-size:13px;margin-bottom:6px;display:flex;gap:6px}
+.exam-qs li span.num{color:var(--accent2)}
+.progress-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:4px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .4s ease}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+<!-- NAV -->
+<nav class="nav" id="nav" style="display:none">
+  <div class="nav-brand" onclick="goto('dashboard')">
+    <div class="icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    </div>
+    <span class="grad">Campus Brain</span>
+  </div>
+  <div class="nav-links">
+    <div class="nav-link" data-page="dashboard" onclick="goto('dashboard')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard
+    </div>
+    <div class="nav-link" data-page="notes" onclick="goto('notes')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Notes
+    </div>
+    <div class="nav-link" data-page="qa" onclick="goto('qa')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Q&amp;A
+    </div>
+    <div class="nav-link" data-page="sessions" onclick="goto('sessions')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>Sessions
+    </div>
+    <div class="nav-link" data-page="groups" onclick="goto('groups')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Groups
+    </div>
+    <div class="nav-link" data-page="leaderboard" onclick="goto('leaderboard')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Leaderboard
+    </div>
+  </div>
+  <div class="nav-user">
+    <div id="nav-username" style="text-align:right">
+      <div id="nav-roll" style="font-size:11px;color:var(--muted)"></div>
+      <div style="display:flex;align-items:center;gap:6px"><span id="nav-name" style="font-weight:600"></span><span class="rep-badge" id="nav-rep">⚡0</span></div>
+    </div>
+    <button class="btn-ghost btn-sm" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- LOGIN PAGE -->
+<div class="page active" id="page-login" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px">
+  <div style="position:absolute;inset:0;pointer-events:none;z-index:-1">
+    <div style="position:absolute;top:25%;left:25%;width:400px;height:400px;background:rgba(124,92,255,.15);border-radius:50%;filter:blur(80px)"></div>
+    <div style="position:absolute;bottom:25%;right:25%;width:300px;height:300px;background:rgba(34,211,238,.08);border-radius:50%;filter:blur(80px)"></div>
+  </div>
+  <div style="width:100%;max-width:420px">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="width:64px;height:64px;margin:0 auto 14px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <h1 style="font-size:28px;font-weight:700" class="grad">Campus Brain</h1>
+      <p style="color:var(--muted);font-size:13px;margin-top:4px">AI-powered academic knowledge network</p>
+    </div>
+    <div class="card glow" style="padding:28px">
+      <h2 style="font-size:17px;font-weight:600;margin-bottom:4px">Sign in with Roll Number</h2>
+      <p style="color:var(--muted);font-size:12px;margin-bottom:20px">Closed-network access for verified students.</p>
+      <div id="login-error" style="color:var(--red);font-size:12px;margin-bottom:10px;display:none"></div>
+      <div class="form-row"><label class="lbl">Roll Number *</label><input class="input" id="l-roll" placeholder="e.g. CS21B001" /></div>
+      <div class="form-row"><label class="lbl">Name (first time only)</label><input class="input" id="l-name" placeholder="Your name" /></div>
+      <div class="form-row">
+        <label class="lbl">Branch</label>
+        <select class="input" id="l-branch">
+          <option>CSE</option><option>ECE</option><option>EEE</option><option>MECH</option><option>CIVIL</option>
+        </select>
+      </div>
+      <button class="btn" style="width:100%;justify-content:center" onclick="login()" id="login-btn">
+        Continue →
+      </button>
+      <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Quick demo logins:</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn-ghost btn-sm" onclick="quickLogin('CS21B001')">CS21B001</button>
+          <button class="btn-ghost btn-sm" onclick="quickLogin('CS21B002')">CS21B002</button>
+          <button class="btn-ghost btn-sm" onclick="quickLogin('CS21B003')">CS21B003</button>
+          <button class="btn-ghost btn-sm" onclick="quickLogin('EC21B010')">EC21B010</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page" id="page-dashboard">
+  <div class="section-header">
+    <div><h2 id="dash-greeting">Welcome back!</h2><p style="color:var(--muted);font-size:13px">Your unified academic intelligence hub.</p></div>
+  </div>
+  <div class="card glow" style="margin-bottom:22px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <span style="font-weight:600">Smart Search</span>
+      <span style="font-size:11px;color:var(--muted)">— keyword + semantic similarity</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <input class="input" id="search-q" placeholder='Try "scheduling algorithms" or "normalization"...' onkeydown="if(event.key==='Enter')doSearch()" />
+      <button class="btn" onclick="doSearch()" id="search-btn">Search</button>
+    </div>
+    <div id="search-results" style="margin-top:16px;display:none"></div>
+  </div>
+  <div class="stats-grid" id="dash-stats"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="card" id="dash-recent-notes"></div>
+    <div class="card" id="dash-recent-questions"></div>
+  </div>
+</div>
+
+<!-- NOTES -->
+<div class="page" id="page-notes">
+  <div class="section-header">
+    <div><h2>Notes Library</h2><p style="color:var(--muted);font-size:13px">AI-summarized study material stored in Telegram.</p></div>
+    <button class="btn" onclick="openUploadModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Upload Note
+    </button>
+  </div>
+  <div class="filter-tabs" id="notes-subjects"></div>
+  <div id="notes-list"><div class="loading">Loading notes...</div></div>
+</div>
+
+<!-- Q&A -->
+<div class="page" id="page-qa">
+  <div class="section-header">
+    <div><h2>Q&amp;A Hub</h2><p style="color:var(--muted);font-size:13px">Ask anything. AI gives an instant baseline answer, peers refine it.</p></div>
+    <button class="btn" onclick="toggleAskForm()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Ask Question
+    </button>
+  </div>
+  <div id="ask-form" style="display:none;margin-bottom:18px">
+    <div class="card">
+      <div class="form-row"><input class="input" id="q-title" placeholder="Question title *" /></div>
+      <div class="form-row"><textarea class="input" id="q-body" placeholder="Add details... *"></textarea></div>
+      <div class="form-grid" style="margin-bottom:14px">
+        <input class="input" id="q-subject" placeholder="Subject (optional)" />
+        <input class="input" id="q-tags" placeholder="Tags, comma-separated" />
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:14px;cursor:pointer">
+        <input type="checkbox" id="q-anon" /> Post anonymously
+      </label>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="submitQuestion()" id="q-btn">Post &amp; Get AI Answer ✨</button>
+        <button class="btn-ghost" onclick="toggleAskForm()">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div id="qa-list"><div class="loading">Loading questions...</div></div>
+  <!-- Q Detail -->
+  <div id="q-detail" style="display:none">
+    <button class="btn-ghost btn-sm" onclick="showQList()" style="margin-bottom:16px">← Back to Q&A</button>
+    <div id="q-detail-content"></div>
+  </div>
+</div>
+
+<!-- SESSIONS -->
+<div class="page" id="page-sessions">
+  <div class="section-header">
+    <div><h2>Live Study Sessions</h2><p style="color:var(--muted);font-size:13px">Create or join group study sessions via Google Meet.</p></div>
+    <button class="btn" onclick="toggleSessionForm()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Session
+    </button>
+  </div>
+  <div id="session-form" style="display:none;margin-bottom:18px">
+    <div class="card">
+      <div class="form-grid" style="margin-bottom:12px">
+        <div><label class="lbl">Title *</label><input class="input" id="s-title" placeholder="Session title" /></div>
+        <div><label class="lbl">Subject</label><input class="input" id="s-subject" placeholder="Subject" /></div>
+      </div>
+      <div class="form-row"><textarea class="input" id="s-desc" placeholder="What will you cover?" style="min-height:70px"></textarea></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="createSession()">Create Session</button>
+        <button class="btn-ghost" onclick="toggleSessionForm()">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div id="sessions-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px">
+    <div class="loading" style="grid-column:1/-1">Loading sessions...</div>
+  </div>
+</div>
+
+<!-- GROUPS -->
+<div class="page" id="page-groups">
+  <div id="groups-home">
+    <div class="section-header">
+      <div><h2>Study Groups</h2><p style="color:var(--muted);font-size:13px">Form study groups, chat, and share files — like WhatsApp for everyone.</p></div>
+      <button class="btn" onclick="openCreateGroupModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Create Group
+      </button>
+    </div>
+    <div style="margin-bottom:18px">
+      <h3 style="font-size:14px;font-weight:600;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em">Your Groups</h3>
+      <div id="my-groups-list">
+        <div class="loading">Loading your groups...</div>
+      </div>
+    </div>
+    <hr class="divider">
+    <div>
+      <h3 style="font-size:14px;font-weight:600;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em">All Groups</h3>
+      <div id="all-groups-list">
+        <div class="loading">Loading groups...</div>
+      </div>
+    </div>
+  </div>
+  <!-- Group chat view -->
+  <div id="group-chat-view" style="display:none">
+    <button class="btn-ghost btn-sm" onclick="showGroupHome()" style="margin-bottom:14px">← Back to Groups</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div>
+        <h2 id="group-chat-name" style="font-size:18px;font-weight:700"></h2>
+        <p id="group-chat-meta" style="font-size:12px;color:var(--muted)"></p>
+      </div>
+    </div>
+    <div class="group-chat">
+      <div class="group-chat-msgs" id="group-msgs"></div>
+      <div class="group-chat-footer">
+        <input class="input" id="group-msg-input" placeholder="Type a message... (Enter to send)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendGroupMsg()}" style="flex:1" />
+        <label class="file-attach" title="Share a file">
+          <input type="file" id="group-file-input" style="display:none" onchange="shareGroupFile()" />
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </label>
+        <button class="btn btn-sm" onclick="sendGroupMsg()">Send</button>
+      </div>
+    </div>
+    <div style="margin-top:16px">
+      <h4 style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px">Members</h4>
+      <div id="group-members-list" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="page" id="page-leaderboard">
+  <div class="section-header">
+    <div><h2>Contributors Leaderboard</h2><p style="color:var(--muted);font-size:13px">Top contributors ranked by reputation points.</p></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:22px" id="lb-top3"></div>
+  <div id="lb-list"><div class="loading">Loading leaderboard...</div></div>
+</div>
+
+</div><!-- end #app -->
+
+<!-- Upload Note Modal -->
+<div class="modal-bg" id="upload-modal">
+  <div class="modal" style="width:560px">
+    <h3>Upload Note</h3>
+    <div class="form-row"><label class="lbl">Title *</label><input class="input" id="n-title" placeholder="e.g. Operating Systems - Memory Management" /></div>
+    <div class="form-grid" style="margin-bottom:14px">
+      <div><label class="lbl">Subject *</label>
+        <select class="input" id="n-subject">
+          <option>Operating Systems</option><option>Database Systems</option><option>Computer Networks</option>
+          <option>Data Structures</option><option>Algorithms</option><option>Machine Learning</option>
+          <option>Compiler Design</option><option>Other</option>
+        </select>
+      </div>
+      <div><label class="lbl">Unit</label><input class="input" id="n-unit" placeholder="e.g. Unit 3" /></div>
+    </div>
+    <div class="form-row"><label class="lbl">Tags (comma-separated)</label><input class="input" id="n-tags" placeholder="e.g. paging, virtual-memory, tlb" /></div>
+    <div class="form-row">
+      <label class="lbl">File (PDF, TXT, MD, Image)</label>
+      <div class="drop-zone" id="file-drop" onclick="document.getElementById('n-file').click()">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        <p id="file-drop-label">Click to choose or drag & drop · Up to 2 GB</p>
+        <input type="file" id="n-file" style="display:none" accept=".pdf,.txt,.md,.jpg,.jpeg,.png,.webp,.ppt,.pptx" onchange="updateDropLabel()" />
+      </div>
+    </div>
+    <div class="form-row"><label class="lbl">Or paste text directly</label><textarea class="input" id="n-text" placeholder="Paste lecture notes, textbook excerpt, or summary..." style="min-height:90px"></textarea></div>
+    <div id="upload-progress" style="display:none;margin-bottom:14px">
+      <div style="font-size:12px;color:var(--muted)" id="upload-progress-label">Processing with AI...</div>
+      <div class="progress-bar" style="margin-top:6px"><div class="progress-fill" id="upload-progress-fill" style="width:0%"></div></div>
+    </div>
+    <div id="upload-error" style="color:var(--red);font-size:12px;margin-bottom:10px;display:none"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn-ghost" onclick="closeUploadModal()">Cancel</button>
+      <button class="btn" onclick="uploadNote()" id="upload-btn">Upload &amp; Analyze ✨</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create Group Modal -->
+<div class="modal-bg" id="create-group-modal">
+  <div class="modal">
+    <h3>Create Study Group</h3>
+    <div class="form-row"><label class="lbl">Group Name *</label><input class="input" id="g-name" placeholder="e.g. OS Exam Prep 2025" /></div>
+    <div class="form-row"><label class="lbl">Description</label><textarea class="input" id="g-desc" placeholder="What's this group about?" style="min-height:70px"></textarea></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:16px;cursor:pointer">
+      <input type="checkbox" id="g-public" checked /> Public (anyone can join)
+    </label>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn-ghost" onclick="closeCreateGroupModal()">Cancel</button>
+      <button class="btn" onclick="createGroup()">Create Group</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+// ─── State ────────────────────────────────────────────────────────────────────
+let currentUser = null;
+let currentPage = 'login';
+let currentQId = null;
+let currentGroupId = null;
+let currentGroupWs = null;
+let noteSubjects = ['all'];
+let allNotes = [];
+let authToken = null;
+
+// ─── Utils ────────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const API = '';
+
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function fmtTime(ts) {
+  if (!ts) return 'TBD';
+  return new Date(ts * 1000).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function fmtRel(ts) {
+  if (!ts) return '';
+  const diff = Math.floor(Date.now()/1000 - ts);
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+  return `${Math.floor(diff/86400)}d ago`;
+}
+
+function fmtBytes(b) {
+  if (!b) return '';
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+  return (b/1048576).toFixed(1) + ' MB';
+}
+
+async function apiFetch(path, opts = {}) {
+  const res = await fetch(API + path, { credentials: 'include', ...opts });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || data.error || 'Request failed');
+  return data;
+}
+
+// ─── Auth ─────────────────────────────────────────────────────────────────────
+async function checkAuth() {
+  try {
+    const d = await apiFetch('/api/auth');
+    if (d.user) {
+      currentUser = d.user;
+      showApp();
+    } else {
+      showLogin();
+    }
+  } catch { showLogin(); }
+}
+
+async function login() {
+  const roll = $('l-roll').value.trim();
+  if (!roll) { showLoginErr('Roll number is required'); return; }
+  $('login-btn').disabled = true; $('login-btn').textContent = 'Signing in...';
+  $('login-error').style.display = 'none';
+  try {
+    const d = await apiFetch('/api/auth', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ roll_number: roll, name: $('l-name').value.trim(), branch: $('l-branch').value })
+    });
+    currentUser = d.user;
+    showApp();
+  } catch(e) { showLoginErr(e.message); }
+  finally { $('login-btn').disabled = false; $('login-btn').textContent = 'Continue →'; }
+}
+
+function showLoginErr(msg) { const el = $('login-error'); el.textContent = msg; el.style.display = 'block'; }
+
+function quickLogin(roll) { $('l-roll').value = roll; login(); }
+
+async function logout() {
+  await apiFetch('/api/auth', { method: 'DELETE' });
+  currentUser = null;
+  showLogin();
+}
+
+function showLogin() {
+  $('nav').style.display = 'none';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  $('page-login').style.display = 'flex';
+  $('page-login').classList.add('active');
+}
+
+function showApp() {
+  $('page-login').style.display = 'none';
+  $('page-login').classList.remove('active');
+  $('nav').style.display = 'flex';
+  $('nav-roll').textContent = currentUser.roll_number;
+  $('nav-name').textContent = currentUser.name;
+  $('nav-rep').textContent = '⚡' + currentUser.reputation;
+  goto('dashboard');
+}
+
+// ─── Navigation ──────────────────────────────────────────────────────────────
+function goto(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => { p.style.display=''; p.classList.remove('active'); });
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l.dataset.page === page));
+  const pg = $('page-' + page);
+  if (pg) { pg.style.display = ''; pg.classList.add('active'); }
+  if (page === 'dashboard') loadDashboard();
+  else if (page === 'notes') loadNotes();
+  else if (page === 'qa') { showQList(); loadQuestions(); }
+  else if (page === 'sessions') loadSessions();
+  else if (page === 'groups') loadGroups();
+  else if (page === 'leaderboard') loadLeaderboard();
+}
+
+// ─── Dashboard ───────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  $('dash-greeting').innerHTML = `Welcome back, <span class="grad">${currentUser.name}</span>`;
+  const [notes, questions, sessions] = await Promise.all([
+    apiFetch('/api/notes').then(d => d.notes || []).catch(() => []),
+    apiFetch('/api/questions').then(d => d.questions || []).catch(() => []),
+    apiFetch('/api/sessions').then(d => d.sessions || []).catch(() => []),
+  ]);
+
+  const stats = [
+    { label: 'Notes', value: notes.length, color: 'from purple', grad: 'linear-gradient(135deg,#7c5cff,#4f3bd0)', page: 'notes', icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' },
+    { label: 'Questions', value: questions.length, color: '', grad: 'linear-gradient(135deg,#22d3ee,#0ea5e9)', page: 'qa', icon: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' },
+    { label: 'Sessions', value: sessions.length, color: '', grad: 'linear-gradient(135deg,#ec4899,#be185d)', page: 'sessions', icon: 'M23 7 16 12 23 17 23 7zM1 5h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H1z' },
+    { label: 'Reputation', value: currentUser.reputation, color: '', grad: 'linear-gradient(135deg,#f59e0b,#d97706)', page: null, icon: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z' },
+  ];
+
+  $('dash-stats').innerHTML = stats.map(s => `
+    <div class="card stat-card" onclick="${s.page ? `goto('${s.page}')` : ''}">
+      <div class="stat-icon" style="background:${s.grad}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="${s.icon}"/></svg>
+      </div>
+      <div class="stat-value">${s.value}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>`).join('');
+
+  $('dash-recent-notes').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h3 style="font-weight:600;font-size:14px">Latest Notes</h3>
+      <span style="font-size:12px;color:var(--accent);cursor:pointer" onclick="goto('notes')">View all →</span>
+    </div>
+    ${notes.slice(0,4).map(n => `
+      <div class="list-item" style="margin-bottom:8px" onclick="goto('notes')">
+        <h4>${n.title}</h4>
+        <div class="meta"><span>${n.subject}</span><span>by ${n.author_name}</span></div>
+        <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">${(n.key_topics||[]).slice(0,4).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>`).join('') || '<div style="color:var(--muted);font-size:13px">No notes yet.</div>'}`;
+
+  $('dash-recent-questions').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h3 style="font-weight:600;font-size:14px">Latest Questions</h3>
+      <span style="font-size:12px;color:var(--accent);cursor:pointer" onclick="goto('qa')">View all →</span>
+    </div>
+    ${questions.slice(0,4).map(q => `
+      <div class="list-item" style="margin-bottom:8px" onclick="openQuestion('${q.id}')">
+        <h4>${q.title}</h4>
+        <div class="meta"><span>${q.subject||'General'}</span><span>${q.answer_count} answers</span></div>
+      </div>`).join('') || '<div style="color:var(--muted);font-size:13px">No questions yet.</div>'}`;
+}
+
+async function doSearch() {
+  const q = $('search-q').value.trim();
+  if (!q) { $('search-results').style.display = 'none'; return; }
+  $('search-btn').textContent = 'Searching...'; $('search-btn').disabled = true;
+  try {
+    const d = await apiFetch(`/api/search?q=${encodeURIComponent(q)}&mode=hybrid`);
+    const el = $('search-results');
+    el.style.display = 'block';
+    el.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Notes (${d.notes.length})</div>
+        ${d.notes.length ? d.notes.map(n=>`<div class="list-item" onclick="goto('notes')" style="padding:10px">
+          <div style="font-weight:600;font-size:13px">${n.title}</div>
+          <div style="font-size:11px;color:var(--muted)">${n.subject} · score ${n.score}</div>
+        </div>`).join('') : '<div style="color:var(--muted);font-size:12px">No matching notes.</div>'}
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Questions (${d.questions.length})</div>
+        ${d.questions.length ? d.questions.map(q=>`<div class="list-item" onclick="openQuestion('${q.id}')" style="padding:10px">
+          <div style="font-weight:600;font-size:13px">${q.title}</div>
+          <div style="font-size:11px;color:var(--muted)">${q.subject||'General'} · ${q.answer_count} answers · score ${q.score}</div>
+        </div>`).join('') : '<div style="color:var(--muted);font-size:12px">No matching questions.</div>'}
+      </div>
+    </div>`;
+  } catch(e) { toast(e.message, 'err'); }
+  finally { $('search-btn').textContent = 'Search'; $('search-btn').disabled = false; }
+}
+
+// ─── Notes ────────────────────────────────────────────────────────────────────
+let expandedNotes = {};
+let currentNoteSubject = 'all';
+
+async function loadNotes(subject) {
+  if (subject !== undefined) currentNoteSubject = subject;
+  $('notes-list').innerHTML = '<div class="loading">Loading notes...</div>';
+  try {
+    const d = await apiFetch(`/api/notes?subject=${currentNoteSubject}`);
+    allNotes = d.notes || [];
+    const subjects = ['all', ...new Set(allNotes.map(n => n.subject))];
+    noteSubjects = subjects;
+    $('notes-subjects').innerHTML = subjects.map(s => `
+      <button class="filter-tab${s===currentNoteSubject?' active':''}" onclick="loadNotes('${s}')">${s==='all'?'All Subjects':s}</button>
+    `).join('');
+    renderNotesList();
+  } catch(e) { $('notes-list').innerHTML = `<div style="color:var(--red)">${e.message}</div>`; }
+}
+
+function renderNotesList() {
+  if (!allNotes.length) {
+    $('notes-list').innerHTML = `<div class="card" style="text-align:center;padding:48px">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5" style="margin:0 auto 12px;display:block"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <div style="color:var(--muted);margin-bottom:14px">No notes yet for this subject.</div>
+      <button class="btn" onclick="openUploadModal()">Upload the first one</button>
+    </div>`;
+    return;
+  }
+  $('notes-list').innerHTML = allNotes.map(n => `
+    <div class="card" style="margin-bottom:12px" id="note-${n.id}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+        <div style="flex:1">
+          <h3 style="font-size:16px;font-weight:600;margin-bottom:6px">${n.title}</h3>
+          <div style="display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:10px">
+            <span style="background:rgba(124,92,255,.12);color:var(--accent);padding:2px 8px;border-radius:999px">${n.subject}</span>
+            ${n.unit?`<span>${n.unit}</span>`:''}
+            <span>by ${n.author_name}</span>
+            ${n.tg_message_id?`<span style="color:var(--accent2)">📤 Stored in Telegram</span>`:''}
+          </div>
+          <p style="font-size:13px;color:#d0d0e0;line-height:1.6;margin-bottom:10px">✨ ${n.summary||'No summary available.'}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:5px">${(n.key_topics||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          ${n.tg_message_id?`<button class="btn-ghost btn-sm" onclick="downloadNote('${n.id}','${n.original_filename||'file'}')">⬇ Download</button>`:''}
+          <button class="btn-ghost btn-sm" onclick="toggleNoteExpand('${n.id}')">${expandedNotes[n.id]?'Hide ▲':'Details ▼'}</button>
+        </div>
+      </div>
+      <div id="note-expand-${n.id}" style="display:${expandedNotes[n.id]?'block':'none'}">
+        <div class="expand-body">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent2);margin-bottom:8px">AI-Generated Probable Exam Questions</div>
+          <ul class="exam-qs" style="list-style:none">
+            ${(n.exam_questions||[]).map((q,i)=>`<li><span class="num">${i+1}.</span><span>${q}</span></li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleNoteExpand(id) {
+  expandedNotes[id] = !expandedNotes[id];
+  $(`note-expand-${id}`).style.display = expandedNotes[id] ? 'block' : 'none';
+  const btn = document.querySelector(`#note-${id} .btn-ghost`);
+  if (btn) btn.textContent = expandedNotes[id] ? 'Hide ▲' : 'Details ▼';
+}
+
+async function downloadNote(noteId, filename) {
+  const a = document.createElement('a');
+  a.href = `/api/notes/${noteId}/download`;
+  a.download = filename;
+  a.click();
+}
+
+function openUploadModal() { $('upload-modal').classList.add('open'); }
+function closeUploadModal() {
+  $('upload-modal').classList.remove('open');
+  $('n-title').value = ''; $('n-unit').value = ''; $('n-tags').value = '';
+  $('n-text').value = ''; $('n-file').value = '';
+  $('file-drop-label').textContent = 'Click to choose or drag & drop · Up to 2 GB';
+  $('upload-error').style.display = 'none';
+  $('upload-progress').style.display = 'none';
+}
+
+function updateDropLabel() {
+  const f = $('n-file').files[0];
+  $('file-drop-label').textContent = f ? f.name : 'Click to choose or drag & drop · Up to 2 GB';
+}
+
+async function uploadNote() {
+  const title = $('n-title').value.trim();
+  const subject = $('n-subject').value;
+  if (!title || !subject) { showUploadErr('Title and subject are required'); return; }
+  $('upload-btn').disabled = true; $('upload-btn').textContent = 'Processing... ✨';
+  $('upload-error').style.display = 'none';
+  $('upload-progress').style.display = 'block';
+  $('upload-progress-label').textContent = 'Uploading to Telegram & analyzing with AI...';
+  const steps = [20, 50, 75, 90];
+  let si = 0;
+  const timer = setInterval(() => {
+    if (si < steps.length) { $('upload-progress-fill').style.width = steps[si++] + '%'; }
+  }, 1000);
+  try {
+    const fd = new FormData();
+    fd.append('title', title); fd.append('subject', subject);
+    fd.append('unit', $('n-unit').value); fd.append('tags', $('n-tags').value);
+    fd.append('text', $('n-text').value);
+    const file = $('n-file').files[0];
+    if (file) fd.append('file', file);
+    const res = await fetch('/api/notes/upload', { method: 'POST', body: fd, credentials: 'include' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || data.error || 'Upload failed');
+    clearInterval(timer); $('upload-progress-fill').style.width = '100%';
+    toast('Note uploaded successfully!');
+    setTimeout(() => { closeUploadModal(); loadNotes(); }, 800);
+  } catch(e) { clearInterval(timer); showUploadErr(e.message); }
+  finally { $('upload-btn').disabled = false; $('upload-btn').textContent = 'Upload & Analyze ✨'; }
+}
+
+function showUploadErr(msg) { const el = $('upload-error'); el.textContent = msg; el.style.display = 'block'; $('upload-progress').style.display = 'none'; }
+
+// ─── Q&A ──────────────────────────────────────────────────────────────────────
+let questions = [];
+let chatMessages = [];
+let chatLoading = false;
+
+function toggleAskForm() {
+  const f = $('ask-form');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+async function loadQuestions() {
+  $('qa-list').innerHTML = '<div class="loading">Loading questions...</div>';
+  try {
+    const d = await apiFetch('/api/questions');
+    questions = d.questions || [];
+    renderQuestionsList();
+  } catch(e) { $('qa-list').innerHTML = `<div style="color:var(--red)">${e.message}</div>`; }
+}
+
+function renderQuestionsList() {
+  if (!questions.length) {
+    $('qa-list').innerHTML = '<div style="color:var(--muted);text-align:center;padding:48px">No questions yet. Ask the first one!</div>';
+    return;
+  }
+  $('qa-list').innerHTML = questions.map(q => `
+    <div class="list-item" onclick="openQuestion('${q.id}')">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px">
+        <div style="flex:1">
+          <h4>${q.title}</h4>
+          <p style="font-size:12px;color:var(--muted);margin:4px 0 8px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${q.body}</p>
+          <div style="display:flex;gap:6px">${q.subject?`<span class="tag">${q.subject}</span>`:''}${(q.tags||'').split(',').filter(Boolean).slice(0,3).map(t=>`<span style="font-size:11px;color:var(--muted)">#${t.trim()}</span>`).join('')}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="color:var(--accent2);font-weight:600;font-size:15px">💬 ${q.answer_count}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">${q.is_anonymous?'Anonymous':q.author_name}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+async function submitQuestion() {
+  const title = $('q-title').value.trim(), body = $('q-body').value.trim();
+  if (!title || !body) { toast('Title and body required', 'err'); return; }
+  $('q-btn').disabled = true; $('q-btn').textContent = 'AI is thinking... ✨';
+  try {
+    const d = await apiFetch('/api/questions', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ title, body, subject: $('q-subject').value, tags: $('q-tags').value, is_anonymous: $('q-anon').checked })
+    });
+    $('q-title').value = ''; $('q-body').value = ''; $('q-tags').value = '';
+    toggleAskForm();
+    openQuestion(d.id);
+    await loadQuestions();
+  } catch(e) { toast(e.message, 'err'); }
+  finally { $('q-btn').disabled = false; $('q-btn').textContent = 'Post & Get AI Answer ✨'; }
+}
+
+function showQList() {
+  $('qa-list').style.display = 'block';
+  $('q-detail').style.display = 'none';
+  document.querySelector('#page-qa .section-header').style.display = 'flex';
+}
+
+async function openQuestion(qid) {
+  if (currentPage !== 'qa') goto('qa');
+  currentQId = qid;
+  $('qa-list').style.display = 'none';
+  $('q-detail').style.display = 'block';
+  document.querySelector('#page-qa .section-header').style.display = 'none';
+  $('ask-form').style.display = 'none';
+  $('q-detail-content').innerHTML = '<div class="loading">Loading question...</div>';
+  chatMessages = [];
+
+  try {
+    const d = await apiFetch(`/api/questions/${qid}`);
+    const q = d.question, answers = d.answers || [];
+    renderQuestionDetail(q, answers);
+  } catch(e) { $('q-detail-content').innerHTML = `<div style="color:var(--red)">${e.message}</div>`; }
+}
+
+function renderQuestionDetail(q, answers) {
+  $('q-detail-content').innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:10px">${q.title}</h2>
+      <p style="color:#d0d0e0;line-height:1.7;white-space:pre-wrap;margin-bottom:14px">${q.body}</p>
+      <div style="display:flex;gap:8px;font-size:12px;color:var(--muted)">
+        ${q.subject?`<span class="tag">${q.subject}</span>`:''}
+        ${(q.tags||'').split(',').filter(Boolean).map(t=>`<span>#${t.trim()}</span>`).join('')}
+        <span>${q.is_anonymous?'👤 Anonymous':`👤 ${q.author_name}`}</span>
+      </div>
+    </div>
+
+    <!-- AI Tutor Chat -->
+    <div class="card" style="margin-bottom:16px;overflow:hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--border);cursor:pointer" onclick="toggleChatBox()">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#7c5cff,#22d3ee);display:flex;align-items:center;justify-content:center">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:13px">Private AI Tutor <span style="font-size:11px;color:var(--muted);font-weight:400">🔒 only you can see this</span></div>
+            <div style="font-size:11px;color:var(--muted)">Ask follow-up questions about this topic</div>
+          </div>
+        </div>
+        <span id="chat-toggle-icon" style="color:var(--muted)">▼</span>
+      </div>
+      <div id="chat-box-wrap" style="display:none">
+        <div class="chat-box" id="chat-box"></div>
+        <div class="chat-input-row">
+          <input class="input" id="chat-input" placeholder="Ask a follow-up question..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}" />
+          <button class="btn btn-sm" onclick="sendChat()">Send</button>
+          <button class="btn-ghost btn-sm" onclick="clearChat()" title="Clear chat" style="color:var(--muted)">🗑</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px">${answers.length} Answer${answers.length!==1?'s':''} — ranked by votes & recency</div>
+    <div id="answers-list">
+      ${answers.map(a => renderAnswer(a)).join('')}
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px">Your Answer</div>
+      <textarea class="input" id="answer-body" placeholder="Share your knowledge..."></textarea>
+      <button class="btn" style="margin-top:10px" onclick="submitAnswer('${q.id}')">Post Answer</button>
+    </div>`;
+
+  loadChatHistory();
+}
+
+function renderAnswer(a) {
+  const isAI = a.is_ai;
+  return `<div class="answer-wrap card" style="margin-bottom:12px${isAI?' border-color:rgba(124,92,255,.4)':''}">
+    <div class="vote-col">
+      <button class="vote-btn up" onclick="vote('${a.id}',1)">▲</button>
+      <div class="vote-num" style="color:${a.votes>0?'var(--green)':a.votes<0?'var(--red)':'var(--text)'}">${a.votes}</div>
+      <button class="vote-btn down" onclick="vote('${a.id}',-1)">▼</button>
+    </div>
+    <div style="flex:1">
+      ${isAI?`<div style="margin-bottom:8px;display:flex;align-items:center;gap:8px"><span class="ai-badge">✨ AI Answer</span><span style="font-size:11px;color:var(--muted)">Instant baseline — use AI Tutor above for follow-ups</span></div>`:''}
+      <p style="font-size:13px;color:#d0d0e0;line-height:1.7;white-space:pre-wrap">${a.body}</p>
+      ${!isAI?`<div style="font-size:11px;color:var(--muted);margin-top:10px">👤 ${a.author_name||'Anonymous'}${a.reputation!=null?` <span style="color:var(--accent2)">⚡${a.reputation}</span>`:''}  ${fmtRel(a.created_at)}</div>`:''}
+    </div>
+  </div>`;
+}
+
+async function submitAnswer(qid) {
+  const body = $('answer-body').value.trim();
+  if (!body) return;
+  try {
+    await apiFetch(`/api/questions/${qid}/answers`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({body}) });
+    $('answer-body').value = '';
+    const d = await apiFetch(`/api/questions/${qid}`);
+    $('answers-list').innerHTML = (d.answers||[]).map(a => renderAnswer(a)).join('');
+    toast('Answer posted!');
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+async function vote(answerId, value) {
+  try {
+    await apiFetch('/api/questions/vote', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({answer_id: answerId, value}) });
+    const d = await apiFetch(`/api/questions/${currentQId}`);
+    $('answers-list').innerHTML = (d.answers||[]).map(a => renderAnswer(a)).join('');
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+// Chat
+let chatOpen = false;
+function toggleChatBox() {
+  chatOpen = !chatOpen;
+  $('chat-box-wrap').style.display = chatOpen ? 'block' : 'none';
+  $('chat-toggle-icon').textContent = chatOpen ? '▲' : '▼';
+}
+
+async function loadChatHistory() {
+  try {
+    const d = await apiFetch(`/api/chat?question_id=${currentQId}`);
+    chatMessages = (d.messages||[]).map(m => ({role: m.role, text: m.content}));
+    renderChat();
+  } catch {}
+}
+
+function renderChat() {
+  const box = $('chat-box');
+  if (!box) return;
+  box.innerHTML = chatMessages.length ? chatMessages.map(m => `
+    <div class="chat-msg ${m.role}" style="${m.role==='model'?'align-self:flex-start':''}">
+      ${m.role==='model'?`<div style="font-size:10px;color:var(--accent2);margin-bottom:3px">✨ AI Tutor</div>`:''}${m.text}
+    </div>`).join('') :
+    `<div style="text-align:center;color:var(--muted);padding:40px 0;font-size:13px">Ask me anything about this topic.<br><span style="font-size:11px;opacity:.6">This conversation is private — only you can see it.</span></div>`;
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendChat() {
+  const input = $('chat-input');
+  const msg = input.value.trim();
+  if (!msg || chatLoading) return;
+  input.value = '';
+  chatMessages.push({role:'user', text:msg});
+  renderChat();
+  chatLoading = true;
+  chatMessages.push({role:'model', text:'...'});
+  renderChat();
+  try {
+    const d = await apiFetch('/api/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question_id: currentQId, message: msg}) });
+    chatMessages[chatMessages.length-1] = {role:'model', text: d.reply || 'Sorry, something went wrong.'};
+  } catch { chatMessages[chatMessages.length-1] = {role:'model', text:'Network error. Please try again.'}; }
+  chatLoading = false;
+  renderChat();
+}
+
+async function clearChat() {
+  if (!confirm('Clear your private chat history for this question?')) return;
+  await apiFetch(`/api/chat?question_id=${currentQId}`, {method:'DELETE'});
+  chatMessages = [];
+  renderChat();
+}
+
+// ─── Sessions ─────────────────────────────────────────────────────────────────
+function toggleSessionForm() {
+  const f = $('session-form');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+async function loadSessions() {
+  $('sessions-list').innerHTML = '<div class="loading" style="grid-column:1/-1">Loading sessions...</div>';
+  try {
+    const d = await apiFetch('/api/sessions');
+    const sessions = d.sessions || [];
+    if (!sessions.length) { $('sessions-list').innerHTML = '<div style="color:var(--muted);text-align:center;padding:40px;grid-column:1/-1">No sessions scheduled.</div>'; return; }
+    $('sessions-list').innerHTML = sessions.map(s => `
+      <div class="card">
+        <div style="display:flex;gap:12px;margin-bottom:10px">
+          <div style="width:40px;height:40px;border-radius:9px;background:linear-gradient(135deg,#ec4899,#be185d);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+          </div>
+          <div>
+            <div style="font-weight:600">${s.title}</div>
+            ${s.subject?`<div style="font-size:12px;color:var(--accent)">${s.subject}</div>`:''}
+          </div>
+        </div>
+        ${s.description?`<p style="font-size:12px;color:var(--muted);margin-bottom:10px">${s.description}</p>`:''}
+        <div style="font-size:11px;color:var(--muted);margin-bottom:12px">📅 ${fmtTime(s.scheduled_at)} · 👤 ${s.author_name}</div>
+        <a href="${s.meet_link}" target="_blank" class="btn" style="width:100%;justify-content:center;text-decoration:none">↗ Join Meeting</a>
+      </div>`).join('');
+  } catch(e) { $('sessions-list').innerHTML = `<div style="color:var(--red)">${e.message}</div>`; }
+}
+
+async function createSession() {
+  const title = $('s-title').value.trim();
+  if (!title) { toast('Title required', 'err'); return; }
+  try {
+    await apiFetch('/api/sessions', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({title, subject: $('s-subject').value, description: $('s-desc').value}) });
+    $('s-title').value = ''; $('s-subject').value = ''; $('s-desc').value = '';
+    toggleSessionForm();
+    loadSessions();
+    toast('Session created!');
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+// ─── Groups ───────────────────────────────────────────────────────────────────
+let myGroupIds = new Set();
+
+async function loadGroups() {
+  try {
+    const [myD, allD] = await Promise.all([
+      apiFetch('/api/groups/my/groups').catch(() => ({groups:[]})),
+      apiFetch('/api/groups').catch(() => ({groups:[]})),
+    ]);
+    myGroupIds = new Set((myD.groups||[]).map(g => g.id));
+
+    $('my-groups-list').innerHTML = (myD.groups||[]).length
+      ? (myD.groups||[]).map(g => renderGroupCard(g, true)).join('')
+      : '<div style="color:var(--muted);font-size:13px">You haven\'t joined any groups yet.</div>';
+
+    $('all-groups-list').innerHTML = (allD.groups||[]).length
+      ? (allD.groups||[]).map(g => renderGroupCard(g, myGroupIds.has(g.id))).join('')
+      : '<div style="color:var(--muted);font-size:13px">No groups yet. Create the first one!</div>';
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+function renderGroupCard(g, isMember) {
+  return `<div class="list-item" style="display:flex;align-items:center;gap:14px">
+    <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0">${g.name[0].toUpperCase()}</div>
+    <div style="flex:1">
+      <div style="font-weight:600">${g.name}</div>
+      <div style="font-size:12px;color:var(--muted)">${g.description||''} · ${g.member_count} member${g.member_count!==1?'s':''} · by ${g.creator_name}</div>
+    </div>
+    <div style="display:flex;gap:7px">
+      ${isMember
+        ? `<button class="btn btn-sm" onclick="openGroupChat('${g.id}','${g.name}',${g.member_count})">Open Chat</button>`
+        : `<button class="btn btn-sm" onclick="joinGroup('${g.id}')">Join</button>`}
+    </div>
+  </div>`;
+}
+
+async function joinGroup(gid) {
+  try {
+    await apiFetch(`/api/groups/${gid}/join`, {method:'POST'});
+    toast('Joined group!');
+    loadGroups();
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+function openCreateGroupModal() { $('create-group-modal').classList.add('open'); }
+function closeCreateGroupModal() { $('create-group-modal').classList.remove('open'); $('g-name').value=''; $('g-desc').value=''; }
+
+async function createGroup() {
+  const name = $('g-name').value.trim();
+  if (!name) { toast('Group name required', 'err'); return; }
+  try {
+    const d = await apiFetch('/api/groups', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, description: $('g-desc').value, is_public: $('g-public').checked}) });
+    closeCreateGroupModal();
+    loadGroups();
+    toast('Group created!');
+    openGroupChat(d.group.id, d.group.name, 1);
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+async function openGroupChat(gid, name, memberCount) {
+  currentGroupId = gid;
+  $('groups-home').style.display = 'none';
+  $('group-chat-view').style.display = 'block';
+  $('group-chat-name').textContent = name;
+  $('group-chat-meta').textContent = `${memberCount} members`;
+  $('group-msgs').innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px;text-align:center">Loading messages...</div>';
+
+  // Load history
+  try {
+    const d = await apiFetch(`/api/groups/${gid}/messages`);
+    renderGroupMessages(d.messages||[]);
+  } catch {}
+
+  // Load members
+  try {
+    const d = await apiFetch(`/api/groups/${gid}`);
+    $('group-members-list').innerHTML = (d.group.members||[]).map(m => `
+      <div style="display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--panel2);border:1px solid var(--border);border-radius:8px">
+        <div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff">${m.name[0].toUpperCase()}</div>
+        <div>
+          <div style="font-size:12px;font-weight:600">${m.name}</div>
+          <div style="font-size:10px;color:var(--muted)">⚡${m.reputation}</div>
+        </div>
+      </div>`).join('');
+  } catch {}
+
+  // Connect WebSocket for real-time chat
+  connectGroupWs(gid);
+}
+
+function connectGroupWs(gid) {
+  if (currentGroupWs) { currentGroupWs.close(); currentGroupWs = null; }
+  // Get token from cookie
+  const tokenMatch = document.cookie.match(/uid=([^;]+)/);
+  const token = tokenMatch ? decodeURIComponent(tokenMatch[1]) : '';
+  const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const ws = new WebSocket(`${wsProto}//${location.host}/api/groups/${gid}/ws?token=${encodeURIComponent(token)}`);
+  ws.onmessage = (e) => {
+    try {
+      const msg = JSON.parse(e.data);
+      if (msg.type === 'message') appendGroupMessage(msg.data);
+      else if (msg.type === 'system') appendSystemMsg(msg.data.content);
+    } catch {}
+  };
+  ws.onclose = () => { if (currentGroupId === gid) setTimeout(() => connectGroupWs(gid), 3000); };
+  currentGroupWs = ws;
+}
+
+function renderGroupMessages(msgs) {
+  const box = $('group-msgs');
+  if (!msgs.length) { box.innerHTML = '<div style="color:var(--muted);text-align:center;padding:40px;font-size:13px">No messages yet. Say hello! 👋</div>'; return; }
+  box.innerHTML = msgs.map(m => buildGroupMsgHtml(m)).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function appendGroupMessage(m) {
+  const box = $('group-msgs');
+  const placeholder = box.querySelector('[style*="No messages"]');
+  if (placeholder) placeholder.remove();
+  box.insertAdjacentHTML('beforeend', buildGroupMsgHtml(m));
+  box.scrollTop = box.scrollHeight;
+}
+
+function appendSystemMsg(text) {
+  const box = $('group-msgs');
+  box.insertAdjacentHTML('beforeend', `<div class="chat-msg system">${text}</div>`);
+  box.scrollTop = box.scrollHeight;
+}
+
+function buildGroupMsgHtml(m) {
+  const isOwn = m.user_id === currentUser.id;
+  const isFile = m.message_type === 'file';
+  const content = isFile
+    ? `<div style="display:flex;align-items:center;gap:6px;font-size:12px">📎 <a href="/api/groups/${m.group_id}/files/${m.id}/download" style="color:var(--accent2)">${m.content}</a></div>`
+    : m.content;
+  return `<div class="group-msg${isOwn?' own':''}">
+    ${!isOwn?`<div class="avatar">${(m.author_name||'?')[0].toUpperCase()}</div>`:''}
+    <div class="bubble">
+      <div class="who">${isOwn?'You':m.author_name} · ${fmtRel(m.created_at)}</div>
+      <div class="text">${content}</div>
+    </div>
+  </div>`;
+}
+
+async function sendGroupMsg() {
+  const input = $('group-msg-input');
+  const content = input.value.trim();
+  if (!content || !currentGroupId) return;
+  if (currentGroupWs && currentGroupWs.readyState === 1) {
+    currentGroupWs.send(JSON.stringify({type:'message', content}));
+    input.value = '';
+  } else {
+    // Fallback to HTTP
+    try {
+      const fd = new FormData(); fd.append('content', content);
+      await fetch(`/api/groups/${currentGroupId}/messages`, {method:'POST', body:fd, credentials:'include'});
+      input.value = '';
+    } catch(e) { toast(e.message, 'err'); }
+  }
+}
+
+async function shareGroupFile() {
+  const file = $('group-file-input').files[0];
+  if (!file || !currentGroupId) return;
+  toast('Uploading file to Telegram...');
+  try {
+    const fd = new FormData(); fd.append('file', file);
+    const res = await fetch(`/api/groups/${currentGroupId}/files`, {method:'POST', body:fd, credentials:'include'});
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.detail||'Upload failed');
+    $('group-file-input').value = '';
+    toast('File shared!');
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+function showGroupHome() {
+  if (currentGroupWs) { currentGroupWs.close(); currentGroupWs = null; }
+  currentGroupId = null;
+  $('groups-home').style.display = 'block';
+  $('group-chat-view').style.display = 'none';
+}
+
+// ─── Leaderboard ─────────────────────────────────────────────────────────────
+async function loadLeaderboard() {
+  $('lb-list').innerHTML = '<div class="loading">Loading...</div>';
+  try {
+    const d = await apiFetch('/api/leaderboard?limit=20');
+    const users = d.leaderboard || [];
+    const top3 = users.slice(0,3);
+    const rest = users.slice(3);
+    const medals = [{cls:'gold',emoji:'🥇'},{cls:'silver',emoji:'🥈'},{cls:'bronze',emoji:'🥉'}];
+    $('lb-top3').innerHTML = top3.map((u,i) => `
+      <div class="card" style="text-align:center;padding:24px;border-color:${i===0?'rgba(245,158,11,.4)':i===1?'rgba(156,163,175,.3)':'rgba(205,124,64,.3)'}">
+        <div style="font-size:36px;margin-bottom:8px">${medals[i].emoji}</div>
+        <div style="font-size:18px;font-weight:700;margin-bottom:2px">${u.name}</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${u.roll_number}</div>
+        <div style="font-size:28px;font-weight:700;color:var(--accent2)">⚡${u.reputation}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px">${u.notes_count} notes · ${u.questions_count} questions · ${u.answers_count} answers</div>
+      </div>`).join('');
+    $('lb-list').innerHTML = rest.map(u => `
+      <div class="lb-row">
+        <div class="lb-rank other">${u.rank}</div>
+        <div class="lb-info">
+          <div class="lb-name">${u.name}</div>
+          <div class="lb-meta">${u.roll_number} · ${u.branch} · ${u.notes_count} notes · ${u.questions_count} questions · ${u.answers_count} answers</div>
+        </div>
+        <div class="lb-rep">⚡${u.reputation}</div>
+      </div>`).join('') || '<div style="color:var(--muted)">Not enough data yet.</div>';
+  } catch(e) { $('lb-list').innerHTML = `<div style="color:var(--red)">${e.message}</div>`; }
+}
+
+// ─── Modal helpers ────────────────────────────────────────────────────────────
+document.querySelectorAll('.modal-bg').forEach(bg => {
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+});
+
+// ─── Keyboard shortcut ────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open'));
+  }
+});
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+checkAuth();
+</script>
+</body>
+</html>

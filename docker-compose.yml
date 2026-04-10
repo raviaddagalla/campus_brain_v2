@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: campus_brain_api
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongo
+    networks:
+      - campus_net
+
+  mongo:
+    image: mongo:7
+    container_name: campus_brain_mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - campus_net
+
+volumes:
+  mongo_data:
+
+networks:
+  campus_net:
+    driver: bridge
